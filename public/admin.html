@@ -1,86 +1,39 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Yadav Farm House - Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Yadav Farm House — Orders</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body { padding: 25px; }
-    .admin-box {
-      max-width: 950px;
-      margin: 30px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 5px 20px #0001;
-    }
-    .admin-box input, .admin-box select {
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      margin: 8px 0;
-      max-width: 100%;
-    }
-    .admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-      background: white;
-    }
-    .admin-table th, .admin-table td {
-      padding: 12px;
-      border: 1px solid #ddd;
-      text-align: left;
-    }
-    .admin-table th { background: #eaf3e7; }
-    .admin-section { margin-top: 30px; overflow-x: auto; }
-    .order-card {
-      padding: 18px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      margin: 15px 0;
-      line-height: 1.8;
-    }
-    #dashboard { display: none; }
-    @media(max-width:600px) {
-      body { padding: 8px; }
-      .admin-box { padding: 14px; }
-      .admin-table { font-size: 12px; }
-      .admin-table th, .admin-table td { padding: 7px; }
-    }
+    body { padding: 16px; }
+    .admin-box { max-width: 850px; margin: 24px auto; padding: 22px; background: #fff; border-radius: 12px; box-shadow: 0 5px 20px #0001; }
+    .admin-box input, .status-controls select { padding: 11px; border: 1px solid #bbb; border-radius: 6px; margin: 8px 8px 8px 0; }
+    .order-card { padding: 16px; border: 1px solid #ddd; border-radius: 9px; margin: 14px 0; line-height: 1.6; overflow-wrap: anywhere; }
+    .order-card h3 { margin: 0 0 8px; }
+    .order-card p { margin: 6px 0; }
+    .status-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    [hidden] { display: none !important; }
+    #loginMessage { color: #a11; }
   </style>
 </head>
 <body>
-
-<div class="admin-box">
-  <h1>🌾 Yadav Farm House</h1>
-  <h2>Admin Dashboard</h2>
-
-  <div id="login">
-    <h3>Admin Login</h3>
-    <input type="password" id="password" placeholder="Admin Password">
-    <button class="main-btn" onclick="login()">Login</button>
-    <p id="loginMessage"></p>
-  </div>
-
-  <div id="dashboard">
-    <button class="main-btn" onclick="logout()">Logout</button>
-
-    <section class="admin-section">
-      <h2>Product Price Management</h2>
-      <div id="products"></div>
+  <main class="admin-box">
+    <h1>🌾 Yadav Farm House</h1>
+    <h2>Customer Orders</h2>
+    <section id="login">
+      <p>Orders dekhne ke liye admin password daalein.</p>
+      <input type="password" id="password" placeholder="Admin password" autocomplete="current-password">
+      <button class="main-btn" onclick="login()">Login</button>
+      <p id="loginMessage" role="alert"></p>
     </section>
-
-    <section class="admin-section">
-      <h2>Customer Orders</h2>
-      <button class="main-btn" onclick="loadOrders()">Refresh Orders</button>
-      <div id="orders"></div>
+    <section id="dashboard" hidden>
+      <button class="main-btn" onclick="loadOrders()">Orders refresh karein</button>
+      <button class="main-btn" onclick="logout()">Logout</button>
+      <div id="orders" aria-live="polite"></div>
     </section>
-  </div>
-</div>
-
-<script src="admin.js"></script>
+  </main>
+  <script src="admin.js"></script>
 </body>
 </html>
