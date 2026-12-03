@@ -121,8 +121,8 @@
       <input name="name" required maxlength="80" placeholder="Your Name">
 
       <label>Mobile Number</label>
-      <input name="phone" required maxlength="10" inputmode="numeric"
-             pattern="[6-9][0-9]{9}" placeholder="10 digit mobile no.">
+            <input name="phone" type="tel" required maxlength="16" inputmode="tel"
+             pattern="(?:\+?91[\s-]*)?[6-9][0-9]{9}" placeholder="10 digit mobile no. or +91">
 
       <label>Full Address</label>
       <textarea name="address" required maxlength="500"
