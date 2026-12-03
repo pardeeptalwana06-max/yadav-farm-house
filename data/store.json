@@ -1,0 +1,47 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Wheat",
+      "hindi": "गेहूँ",
+      "rate": 2500,
+      "unit": "quintal"
+    },
+    {
+      "id": 2,
+      "name": "Mustard",
+      "hindi": "सरसों",
+      "rate": 10500,
+      "unit": "quintal"
+    },
+    {
+      "id": 3,
+      "name": "Bajra",
+      "hindi": "बाजरा",
+      "rate": 1900,
+      "unit": "quintal"
+    },
+    {
+      "id": 4,
+      "name": "Cotton",
+      "hindi": "कपास",
+      "rate": 7000,
+      "unit": "quintal"
+    },
+    {
+      "id": 6,
+      "name": "Wheat Straw",
+      "hindi": "गेहूँ का भूसा",
+      "rate": 200,
+      "unit": "quintal"
+    },
+    {
+      "id": 7,
+      "name": "Bajra Straw",
+      "hindi": "बाजरे का भूसा",
+      "rate": 150,
+      "unit": "quintal"
+    }
+  ],
+  "orders": []
+}
