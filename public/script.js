@@ -167,12 +167,16 @@ document.getElementById("checkoutForm").addEventListener("submit", async e => {
 
   const customer = {
     name: formData.get("name").trim(),
-    phone: formData.get("phone").trim(),
+        phone: formData.get("phone").trim().replace(/[^\d+]/g, ""),
     address: formData.get("address").trim()
   };
 
+    if (/^\+?91[6-9]\d{9}$/.test(customer.phone)) {
+    customer.phone = customer.phone.replace(/^\+?91/, "");
+  }
+
   if (!/^[6-9]\d{9}$/.test(customer.phone)) {
-    alert("Enter a valid 10-digit mobile number.");
+    alert("10 digit Indian mobile number likhein; +91 ke saath bhi chalega.");
     return;
   }
 
