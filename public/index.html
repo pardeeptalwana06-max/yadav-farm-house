@@ -1,141 +1,132 @@
 <!DOCTYPE html>
 <html lang="hi">
-<head><head>
-  <meta charset="UTF-8">
-  <title>Yadav Farm House</title>
-  <link rel="stylesheet" href="style.css">
-
-  <!-- yahan paste karo 👇 -->
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300&display=swap" rel="stylesheet">
-</head>
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yadav Farm House | किसान का भरोसा</title>
   <meta name="description" content="Yadav Farm House - कृषि उत्पादों की खरीद और बिक्री।">
+  <meta name="theme-color" content="#07130d">
+  <title>Yadav Farm House | किसान का भरोसा</title>
   <link rel="stylesheet" href="style.css">
-</head><div class="hero-credit">
-  <span class="hc-small">Powered by</span>
-  <span class="hc-name">Pardeep Yadav</span>
-  <span class="hc-nick">( DEEPU )</span>
-</div>
-<body>
-
-<header class="header">
-  <div class="logo">🌾 YADAV FARM HOUSE</div>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#products">Products</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <button id="langBtn" class="lang-btn">हिंदी</button>
-  <button class="cart-btn" onclick="openCart()">
-    🛒 Cart (<span id="cartCount">0</span>)
-  </button>
-</header>
-
-<section class="hero" id="home">
-  <div class="hero-content">
-    <span class="tag">🌱 FARM FRESH PRODUCTS</span>
-    <h1 data-hi="YADAV FARM HOUSE TALWANA " data-en="Yadav Farm House">
-      YADAV FARAM HOUSE TALWANA 
-    </h1>
-    <h2 data-hi="किसान का भरोसा, शुद्धता का वादा"
-        data-en="Farmers' Trust, Quality Promise">
-      किसान का भरोसा, शुद्धता का वादा
-    </h2>
-    <p data-hi="गुणवत्ता और विश्वास के साथ कृषि उत्पादों की खरीद और बिक्री।"
-       data-en="Buying and selling agricultural products with quality and trust.">
-      गुणवत्ता और विश्वास के साथ कृषि उत्पादों की खरीद और बिक्री।
-    </p>
-    <a href="#products" class="main-btn">हमारे उत्पाद देखें</a>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="experience-page">
+  <canvas id="ambient-scene" aria-hidden="true"></canvas>
+  <div class="site-content">
+    <a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
+    <header class="header">
+      <a class="logo" href="#home">🌾 YADAV FARM HOUSE</a>
+      <nav aria-label="मुख्य नेविगेशन">
+        <a href="#home">Home</a>
+        <a href="#products">Products</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button id="langBtn" class="lang-btn" type="button">हिंदी</button>
+        <button class="cart-btn" type="button" onclick="openCart()">
+          🛒 Cart (<span id="cartCount">0</span>)
+        </button>
+      </div>
+    </header>
+    <main id="main-content">
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <span class="tag">🌱 FARM FRESH PRODUCTS</span>
+          <h1 id="hero-title" data-hi="YADAV FARM HOUSE TALWANA" data-en="Yadav Farm House">
+            YADAV FARM HOUSE TALWANA
+          </h1>
+          <h2 data-hi="किसान का भरोसा, शुद्धता का वादा" data-en="Farmers' Trust, Quality Promise">
+            किसान का भरोसा, शुद्धता का वादा
+          </h2>
+          <p data-hi="गुणवत्ता और विश्वास के साथ कृषि उत्पादों की खरीद और बिक्री।"
+             data-en="Buying and selling agricultural products with quality and trust.">
+            गुणवत्ता और विश्वास के साथ कृषि उत्पादों की खरीद और बिक्री।
+          </p>
+          <a href="#products" class="main-btn">हमारे उत्पाद देखें</a>
+        </div>
+        <aside class="hero-credit" aria-label="Website creator">
+          <span class="hc-small">Powered by</span>
+          <span class="hc-name">Pardeep Yadav</span>
+          <span class="hc-nick">( DEEPU )</span>
+        </aside>
+      </section>
+      <section class="products-section" id="products" aria-labelledby="products-title">
+        <div class="section-heading">
+          <span>OUR PRODUCTS</span>
+          <h2 id="products-title" data-hi="हमारे कृषि उत्पाद" data-en="Our Agricultural Products">
+            हमारे कृषि उत्पाद
+          </h2>
+          <p data-hi="हमारे उपलब्ध उत्पादों में से अपनी पसंद चुनें।"
+             data-en="Choose from our available agricultural products.">
+            हमारे उपलब्ध उत्पादों में से अपनी पसंद चुनें।
+          </p>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <p>Products loading...</p>
+        </div>
+      </section>
+      <section id="about" class="about-section" aria-labelledby="about-title">
+        <div class="section-heading">
+          <span>ABOUT US</span>
+          <h2 id="about-title" data-hi="हमारे बारे में" data-en="About Us">हमारे बारे में</h2>
+        </div>
+        <p class="about-text"
+           data-hi="यादव फार्म हाउस में हमारा उद्देश्य गुणवत्ता, ईमानदारी और विश्वास के साथ किसानों और ग्राहकों को जोड़ना है।"
+           data-en="At Yadav Farm House, our aim is to connect farmers and customers through quality, honesty and trust.">
+          यादव फार्म हाउस में हमारा उद्देश्य गुणवत्ता, ईमानदारी और विश्वास के साथ किसानों और ग्राहकों को जोड़ना है।
+        </p>
+      </section>
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="section-heading">
+          <span>GET IN TOUCH</span>
+          <h2 id="contact-title" data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</h2>
+        </div>
+        <p>🌾 Yadav Farm House</p>
+        <p data-hi="किसान का भरोसा, शुद्धता का वादा" data-en="Farmers' Trust, Quality Promise">
+          किसान का भरोसा, शुद्धता का वादा
+        </p>
+        <p>📞 <a href="tel:9216231499">9216231499</a> | 📧 <a href="mailto:pardeeptalwana06@gmail.com">pardeeptalwana06@gmail.com</a></p>
+      </section>
+    </main>
+    <footer>
+      <h3>🌾 YADAV FARM HOUSE</h3>
+      <p>© 2026 Yadav Farm House. All Rights Reserved.</p>
+    </footer>
+    <div class="overlay" id="cartOverlay" onclick="closeCart()"></div>
+    <aside class="cart-panel" id="cartPanel" aria-label="Shopping cart">
+      <div class="cart-heading">
+        <h2>Your Cart</h2>
+        <button type="button" onclick="closeCart()" aria-label="Close cart">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="cart-total">
+        <h3>Total: ₹<span id="cartTotal">0</span></h3>
+        <button class="main-btn full-btn" type="button" onclick="openCheckout()">Proceed to Checkout</button>
+      </div>
+    </aside>
+    <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <div class="modal-content">
+        <button class="close-modal" type="button" onclick="closeCheckout()" aria-label="Close checkout">✕</button>
+        <h2 id="checkout-title">Order Details</h2>
+        <form id="checkoutForm">
+          <label for="customerName">Full Name</label>
+          <input id="customerName" name="name" required maxlength="80" placeholder="Your Name">
+          <label for="customerPhone">Mobile Number</label>
+          <input id="customerPhone" name="phone" type="tel" required maxlength="16" inputmode="tel"
+                 pattern="(?:\+?91[\s-]?)?[6-9][0-9]{9}"
+                 placeholder="10 digit mobile no. (or +91)">
+          <label for="customerAddress">Full Address</label>
+          <textarea id="customerAddress" name="address" required maxlength="500"
+                    placeholder="Village, Tehsil, District"></textarea>
+          <button class="main-btn full-btn" type="submit" id="placeOrder">Place Order</button>
+        </form>
+        <div id="orderResult"></div>
+      </div>
+    </div>
   </div>
-</section>
-
-<section class="products-section" id="products">
-  <div class="section-heading">
-    <span>OUR PRODUCTS</span>
-    <h2 data-hi="हमारे कृषि उत्पाद" data-en="Our Agricultural Products">
-      हमारे कृषि उत्पाद
-    </h2>
-    <p data-hi="हमारे उपलब्ध उत्पादों में से अपनी पसंद चुनें।"
-       data-en="Choose from our available agricultural products.">
-      हमारे उपलब्ध उत्पादों में से अपनी पसंद चुनें।
-    </p>
-  </div>
-  <div class="product-grid" id="productGrid">
-    <p>Products loading...</p>
-  </div>
-</section>
-
-
-  <p class="about-text"
-     data-hi="यादव फार्म हाउस में हमारा उद्देश्य गुणवत्ता, ईमानदारी और विश्वास के साथ किसानों और ग्राहकों को जोड़ना है।"
-     data-en="At Yadav Farm House, our aim is to connect farmers and customers through quality, honesty and trust.">
-    यादव फार्म हाउस में हमारा उद्देश्य गुणवत्ता, ईमानदारी और विश्वास के साथ किसानों और ग्राहकों को जोड़ना है।
-  </p>
-</section>
-
-<section class="contact-section" id="contact">
-  <div class="section-heading">
-    <span>GET IN TOUCH</span>
-    <h2 data-hi="संपर्क करें" data-en="Contact Us">संपर्क करें</h2>
-  </div>
-  <p>🌾 Yadav Farm House</p>
-  <p data-hi="किसान का भरोसा, शुद्धता का वादा"
-     data-en="Farmers' Trust, Quality Promise">
-    किसान का भरोसा, शुद्धता का वादा
-  </p><p>📞 <a href="tel:9216231499">9216231499</a> | 📧 <a href="mailto:pardeeptalwana06@gmail.com">pardeeptalwana06@gmail.com</a></p>
-</section>
-
-<footer>
-  <h3>🌾 YADAV FARM HOUSE</h3>
-  <p>© 2026 Yadav Farm House. All Rights Reserved.</p>
-</footer>
-
-<!-- Cart -->
-<div class="overlay" id="cartOverlay" onclick="closeCart()"></div>
-<aside class="cart-panel" id="cartPanel">
-  <div class="cart-heading">
-    <h2>Your Cart</h2>
-    <button onclick="closeCart()">✕</button>
-  </div>
-
-  <div id="cartItems"></div>
-
-  <div class="cart-total">
-    <h3>Total: ₹<span id="cartTotal">0</span></h3>
-    <button class="main-btn full-btn" onclick="openCheckout()">
-      Proceed to Checkout
-    </button>
-  </div>
-</aside>
-
-<!-- Checkout -->
-<div class="modal" id="checkoutModal">
-  <div class="modal-content">
-    <button class="close-modal" onclick="closeCheckout()">✕</button>
-    <h2>Order Details</h2>
-    <form id="checkoutForm">
-      <label>Full Name</label>
-      <input name="name" required maxlength="80" placeholder="Your Name">
-
-      <label>Mobile Number</label>
-            <input name="phone" type="tel" required maxlength="16" inputmode="tel"
-             pattern="(?:\+?91[\s-]*)?[6-9][0-9]{9}" placeholder="10 digit mobile no. or +91">
-
-      <label>Full Address</label>
-      <textarea name="address" required maxlength="500"
-                placeholder="Village, Tehsil, District"></textarea>
-
-      <button class="main-btn full-btn" type="submit" id="placeOrder">
-        Place Order
-      </button>
-    </form>
-    <div id="orderResult"></div>
-  </div>
-</div>
-
-<script src="script.js"></script>
+  <script src="script.js" defer></script>
+  <script src="ambient-scene.js" defer></script>
 </body>
 </html>
