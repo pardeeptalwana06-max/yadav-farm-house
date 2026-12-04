@@ -4,282 +4,238 @@
   const canvas = document.getElementById("ambient-scene");
   if (!canvas) return;
 
-  const context = canvas.getContext("2d", { alpha: true });
-  if (!context) {
-    canvas.hidden = true;
-    return;
-  }
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) { canvas.hidden = true; return; }
 
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(pointer: fine)");
-  const smallScreen = window.matchMedia("(max-width: 700px)");
+  const mobile = window.matchMedia("(max-width: 700px)");
   const state = {
-    width: 0,
-    height: 0,
-    pixelRatio: 1,
-    particles: [],
-    raf: 0,
-    running: false,
-    destroyed: false,
-    lastFrame: 0,
-    elapsed: 0,
-    targetScroll: 0,
-    currentScroll: 0,
-    pointerX: 0,
-    pointerY: 0,
-    currentPointerX: 0,
-    currentPointerY: 0,
-    lastParticleCount: 0
+    w: 0, h: 0, dpr: 1, raf: 0, running: false, destroyed: false,
+    time: 0, last: 0, scroll: 0, targetScroll: 0,
+    px: 0, py: 0, tx: 0, ty: 0, particles: [], stars: []
   };
 
-  const random = (min, max) => min + Math.random() * (max - min);
-  const listenForMediaChange = (query, listener, add) => {
-    if (query.addEventListener) {
-      query[add ? "addEventListener" : "removeEventListener"]("change", listener);
-    } else if (query.addListener) {
-      query[add ? "addListener" : "removeListener"](listener);
-    }
-  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  function particleCount() {
-    return smallScreen.matches ? 20 : 48;
-  }
-
-  function createParticles() {
-    const count = particleCount();
-    state.particles = Array.from({ length: count }, (_, index) => ({
-      x: random(-1.1, 1.1),
-      y: random(-1.1, 1.1),
-      z: random(-0.7, 0.9),
-      size: random(0.7, index % 7 === 0 ? 2.7 : 1.7),
-      speed: random(0.006, 0.022),
-      phase: random(0, Math.PI * 2),
-      drift: random(0.008, 0.028),
-      seed: index % 9 === 0
+  function makeParticles() {
+    const count = mobile.matches ? 34 : 76;
+    state.particles = Array.from({ length: count }, (_, i) => ({
+      x: rand(-1.15, 1.15), y: rand(-1.15, 1.15), z: rand(-1, 1),
+      r: rand(.45, i % 9 === 0 ? 2.1 : 1.15),
+      speed: rand(.004, .013), phase: rand(0, Math.PI * 2),
+      gold: i % 8 === 0
     }));
-    state.lastParticleCount = count;
+    state.stars = Array.from({ length: mobile.matches ? 24 : 52 }, () => ({
+      x: rand(0, 1), y: rand(0, .72), r: rand(.35, 1.15), a: rand(.12, .42),
+      phase: rand(0, Math.PI * 2)
+    }));
   }
 
   function resize() {
-    const width = Math.max(1, document.documentElement.clientWidth);
-    const height = Math.max(1, window.innerHeight);
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, smallScreen.matches ? 1.25 : 1.6);
-
-    state.width = width;
-    state.height = height;
-    state.pixelRatio = pixelRatio;
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-    if (state.lastParticleCount !== particleCount()) createParticles();
-    render(state.elapsed, false);
+    state.w = Math.max(1, document.documentElement.clientWidth);
+    state.h = Math.max(1, window.innerHeight);
+    state.dpr = Math.min(window.devicePixelRatio || 1, mobile.matches ? 1.35 : 1.7);
+    canvas.width = Math.round(state.w * state.dpr);
+    canvas.height = Math.round(state.h * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    makeParticles();
+    draw(state.time);
   }
 
-  function updateScrollTarget() {
-    const scrollRange = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    state.targetScroll = Math.max(0, Math.min(1, window.scrollY / scrollRange));
+  function pointerMove(e) {
+    if (!finePointer.matches || reducedMotion.matches) return;
+    state.tx = (e.clientX / state.w - .5) * 2;
+    state.ty = (e.clientY / state.h - .5) * 2;
   }
 
-  function updatePointer(event) {
-    if (!finePointer.matches || motionPreference.matches) return;
-    state.pointerX = (event.clientX / Math.max(1, state.width) - 0.5) * 2;
-    state.pointerY = (event.clientY / Math.max(1, state.height) - 0.5) * 2;
-  }
-
-  function drawFieldLines(time, scrollProgress) {
-    const width = state.width;
-    const height = state.height;
-    const horizon = height * (0.66 - scrollProgress * 0.045);
-
-    context.save();
-    context.lineWidth = 1;
-    for (let row = 0; row < 5; row += 1) {
-      const depth = row / 5;
-      const y = horizon + depth * height * 0.29;
-      const wave = Math.sin(time * 0.00018 + row * 0.9) * (5 + depth * 8);
-      context.strokeStyle = "rgba(105, 190, 126, " + (0.055 + depth * 0.025) + ")";
-      context.beginPath();
-      context.moveTo(-width * 0.08, y - wave);
-      context.bezierCurveTo(
-        width * 0.22, y + wave,
-        width * 0.68, y - wave,
-        width * 1.08, y + wave * 0.35
-      );
-      context.stroke();
-    }
-    context.restore();
-  }
-
-  function projectParticle(particle, time, scrollProgress, pointerX, pointerY) {
-    const driftX = Math.sin(time * 0.0002 + particle.phase) * particle.drift;
-    const driftY = Math.cos(time * 0.00016 + particle.phase) * particle.drift;
-    const angleY = scrollProgress * 0.7 + pointerX * 0.12;
-    const angleX = scrollProgress * 0.13 + pointerY * 0.07;
-    const x = particle.x + driftX;
-    const y = particle.y + driftY;
-    const cosY = Math.cos(angleY);
-    const sinY = Math.sin(angleY);
-    const rotatedX = x * cosY - particle.z * sinY;
-    const rotatedZ = x * sinY + particle.z * cosY;
-    const cosX = Math.cos(angleX);
-    const sinX = Math.sin(angleX);
-    const rotatedY = y * cosX - rotatedZ * sinX;
-    const depth = y * sinX + rotatedZ * cosX;
-    const perspective = 2.4 / Math.max(1.2, 3.2 + depth);
-    const scale = Math.min(state.width, state.height) * 0.52 * perspective;
-
+  function project(p, t) {
+    const driftX = Math.sin(t * .00012 + p.phase) * .018;
+    const driftY = Math.cos(t * .0001 + p.phase) * .015;
+    const ax = state.scroll * .22 + state.py * .035;
+    const ay = state.scroll * .48 + state.px * .07;
+    const x = p.x + driftX, y = p.y + driftY;
+    const cy = Math.cos(ay), sy = Math.sin(ay);
+    const rx = x * cy - p.z * sy;
+    const rz = x * sy + p.z * cy;
+    const cx = Math.cos(ax), sx = Math.sin(ax);
+    const ry = y * cx - rz * sx;
+    const depth = y * sx + rz * cx;
+    const perspective = 2.8 / (3.25 + depth);
+    const scale = Math.min(state.w, state.h) * .55 * perspective;
     return {
-      x: state.width * 0.5 + rotatedX * scale,
-      y: state.height * 0.48 + rotatedY * scale,
-      size: particle.size * (0.7 + perspective),
-      depth: depth,
-      phase: particle.phase,
-      seed: particle.seed
+      x: state.w * (.5 + state.px * .012) + rx * scale,
+      y: state.h * (.46 + state.py * .01) + ry * scale,
+      r: p.r * (.75 + perspective * 1.25),
+      depth
     };
   }
 
-  function drawParticles(time, scrollProgress, pointerX, pointerY) {
-    for (const particle of state.particles) {
-      const point = projectParticle(particle, time, scrollProgress, pointerX, pointerY);
-      const visibility = Math.max(0.08, Math.min(0.34, 0.19 + point.depth * 0.08));
-
-      if (point.seed) {
-        context.save();
-        context.translate(point.x, point.y);
-        context.rotate(Math.sin(time * 0.00022 + point.phase) * 0.42 + scrollProgress * 0.35);
-        context.fillStyle = "rgba(221, 184, 91, " + (visibility * 0.82) + ")";
-        context.beginPath();
-        context.ellipse(0, 0, point.size * 2.4, point.size * 0.78, 0, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-      } else {
-        context.fillStyle = "rgba(185, 228, 190, " + visibility + ")";
-        context.beginPath();
-        context.arc(point.x, point.y, point.size, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
+  function glow(x, y, radius, color, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, color.replace("ALPHA", alpha));
+    g.addColorStop(1, color.replace("ALPHA", "0"));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  function render(time, animate = true) {
-    if (!state.width || !state.height) return;
-    const scrollProgress = motionPreference.matches ? 0 : state.currentScroll;
-    const pointerX = motionPreference.matches ? 0 : state.currentPointerX;
-    const pointerY = motionPreference.matches ? 0 : state.currentPointerY;
+  function drawAtmosphere(t) {
+    const w = state.w, h = state.h;
+    const x1 = w * (.18 + state.px * .025), y1 = h * .25;
+    const x2 = w * (.82 - state.px * .02), y2 = h * .62;
+    glow(x1, y1, Math.max(w, h) * .42, "rgba(55,145,79,ALPHA)", .12);
+    glow(x2, y2, Math.max(w, h) * .34, "rgba(196,157,70,ALPHA)", .075);
 
-    context.clearRect(0, 0, state.width, state.height);
-    drawFieldLines(time, scrollProgress);
-    drawParticles(time, scrollProgress, pointerX, pointerY);
+    ctx.save();
+    for (const s of state.stars) {
+      const pulse = .72 + Math.sin(t * .0007 + s.phase) * .28;
+      ctx.fillStyle = "rgba(213,229,202," + (s.a * pulse) + ")";
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
-    if (animate) {
-      if (!motionPreference.matches) {
-        state.currentScroll += (state.targetScroll - state.currentScroll) * 0.055;
-        state.currentPointerX += (state.pointerX - state.currentPointerX) * 0.06;
-        state.currentPointerY += (state.pointerY - state.currentPointerY) * 0.06;
-      }
-      for (const particle of state.particles) {
-        particle.y -= particle.speed * (smallScreen.matches ? 0.45 : 0.7);
-        if (particle.y < -1.22) {
-          particle.y = 1.22;
-          particle.x = random(-1.1, 1.1);
+  function drawHorizon(t) {
+    const w = state.w, h = state.h;
+    const horizon = h * (.69 - state.scroll * .025);
+    const fade = ctx.createLinearGradient(0, horizon - 45, 0, h);
+    fade.addColorStop(0, "rgba(83,151,91,0)");
+    fade.addColorStop(.35, "rgba(83,151,91,.055)");
+    fade.addColorStop(1, "rgba(83,151,91,0)");
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, horizon - 45, w, h - horizon + 45);
+
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 15; i++) {
+      const p = i / 14;
+      const y = horizon + Math.pow(p, 1.65) * h * .43;
+      const alpha = .018 + p * .045;
+      ctx.strokeStyle = "rgba(139,190,129," + alpha + ")";
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.quadraticCurveTo(w * .5, y + Math.sin(t * .00016 + i) * (2 + p * 5), w, y);
+      ctx.stroke();
+    }
+    for (let i = -12; i <= 12; i++) {
+      const bottomX = w * .5 + i * w * .075;
+      ctx.strokeStyle = "rgba(139,190,129,.045)";
+      ctx.beginPath();
+      ctx.moveTo(w * .5 + i * 3, horizon);
+      ctx.quadraticCurveTo(w * .5 + i * w * .025, horizon + h * .19, bottomX, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticles(t) {
+    const points = state.particles.map(p => ({ p, q: project(p, t) }))
+      .sort((a, b) => a.q.depth - b.q.depth);
+
+    for (let i = 0; i < points.length; i++) {
+      const { p, q } = points[i];
+      const alpha = clamp(.12 + (q.depth + 1) * .085, .07, .34);
+      if (i % 5 === 0 && !mobile.matches) {
+        let nearest = null, best = 135;
+        for (let j = i + 1; j < points.length; j++) {
+          const dx = q.x - points[j].q.x, dy = q.y - points[j].q.y;
+          const d = Math.hypot(dx, dy);
+          if (d < best) { best = d; nearest = points[j].q; }
+        }
+        if (nearest) {
+          ctx.strokeStyle = "rgba(133,184,132," + (alpha * .16) + ")";
+          ctx.lineWidth = .7;
+          ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(nearest.x, nearest.y); ctx.stroke();
         }
       }
-
-      state.raf = window.requestAnimationFrame(frame);
+      const color = p.gold ? "232,190,99" : "191,224,190";
+      ctx.fillStyle = "rgba(" + color + "," + alpha + ")";
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
+      if (p.gold) glow(q.x, q.y, q.r * 7, "rgba(232,190,99,ALPHA)", .09);
     }
   }
 
-  function frame(time) {
-    if (state.destroyed || document.hidden || motionPreference.matches) {
+  function draw(t) {
+    if (!state.w || !state.h) return;
+    ctx.clearRect(0, 0, state.w, state.h);
+    drawAtmosphere(t);
+    drawHorizon(t);
+    drawParticles(t);
+  }
+
+  function frame(now) {
+    if (state.destroyed || document.hidden || reducedMotion.matches) {
       state.running = false;
       return;
     }
-    const frameInterval = smallScreen.matches ? 1000 / 30 : 1000 / 45;
-    if (time - state.lastFrame >= frameInterval) {
-      const delta = state.lastFrame ? Math.min(48, time - state.lastFrame) : frameInterval;
-      state.elapsed += delta;
-      state.lastFrame = time;
-      render(state.elapsed, true);
-      return;
+    const interval = mobile.matches ? 1000 / 30 : 1000 / 45;
+    if (now - state.last >= interval) {
+      const dt = state.last ? Math.min(48, now - state.last) : interval;
+      state.time += dt;
+      state.last = now;
+      state.scroll += (state.targetScroll - state.scroll) * .035;
+      state.px += (state.tx - state.px) * .045;
+      state.py += (state.ty - state.py) * .045;
+      for (const p of state.particles) {
+        p.y -= p.speed * (mobile.matches ? .38 : .58);
+        if (p.y < -1.2) { p.y = 1.2; p.x = rand(-1.15, 1.15); }
+      }
+      draw(state.time);
     }
-    state.raf = window.requestAnimationFrame(frame);
+    state.raf = requestAnimationFrame(frame);
   }
 
-  function startAnimation() {
-    if (state.destroyed || state.running || document.hidden) return;
-    if (motionPreference.matches) {
-      render(state.elapsed, false);
-      return;
-    }
+  function start() {
+    if (state.running || state.destroyed || document.hidden) return;
+    if (reducedMotion.matches) { draw(state.time); return; }
     state.running = true;
-    state.raf = window.requestAnimationFrame(frame);
+    state.raf = requestAnimationFrame(frame);
   }
 
-  function onMotionPreferenceChange() {
-    if (motionPreference.matches) {
-      window.cancelAnimationFrame(state.raf);
-      state.running = false;
-      state.currentScroll = 0;
-      state.currentPointerX = 0;
-      state.currentPointerY = 0;
-      render(state.elapsed, false);
-    } else {
-      startAnimation();
-    }
+  function stop() {
+    cancelAnimationFrame(state.raf);
+    state.running = false;
   }
 
-  function onVisibilityChange() {
-    if (document.hidden) {
-      window.cancelAnimationFrame(state.raf);
-      state.running = false;
-    } else {
-      startAnimation();
-    }
+  function onVisibility() {
+    if (document.hidden) stop();
+    else { state.last = 0; start(); }
   }
 
-  const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(resize) : null;
-  const lifecycle = {
-    active: false,
-    start() {
-      if (this.active || state.destroyed) return;
-      this.active = true;
-      window.addEventListener("resize", resize, { passive: true });
-      window.addEventListener("scroll", updateScrollTarget, { passive: true });
-      if ("visualViewport" in window) window.visualViewport.addEventListener("resize", resize, { passive: true });
-      if (finePointer.matches) window.addEventListener("pointermove", updatePointer, { passive: true });
-      document.addEventListener("visibilitychange", onVisibilityChange);
-      listenForMediaChange(motionPreference, onMotionPreferenceChange, true);
-      listenForMediaChange(smallScreen, resize, true);
-      if (resizeObserver) resizeObserver.observe(document.documentElement);
-      resize();
-      updateScrollTarget();
-      startAnimation();
-    },
-    stop() {
-      if (!this.active) return;
-      this.active = false;
-      window.cancelAnimationFrame(state.raf);
-      state.running = false;
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", updateScrollTarget);
-      if ("visualViewport" in window) window.visualViewport.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", updatePointer);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      listenForMediaChange(motionPreference, onMotionPreferenceChange, false);
-      listenForMediaChange(smallScreen, resize, false);
-      if (resizeObserver) resizeObserver.disconnect();
-    }
-  };
+  function onMotionChange() {
+    if (reducedMotion.matches) { stop(); state.px = state.py = state.scroll = 0; draw(state.time); }
+    else start();
+  }
 
+  function onScroll() {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    state.targetScroll = clamp(scrollY / max, 0, 1);
+  }
+
+  const observer = "ResizeObserver" in window ? new ResizeObserver(resize) : null;
   function onPageHide() {
-    lifecycle.stop();
-  }
-  function onPageShow(event) {
-    if (event.persisted) lifecycle.start();
+    stop();
+    state.destroyed = true;
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("pointermove", pointerMove);
+    window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("visibilitychange", onVisibility);
+    if (observer) observer.disconnect();
   }
 
-  window.addEventListener("pagehide", onPageHide);
-  window.addEventListener("pageshow", onPageShow);
-  lifecycle.start();
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  if (finePointer.matches) window.addEventListener("pointermove", pointerMove, { passive: true });
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", onPageHide, { once: true });
+  reducedMotion.addEventListener?.("change", onMotionChange);
+  if (observer) observer.observe(document.documentElement);
+  resize();
+  onScroll();
+  start();
 })();
