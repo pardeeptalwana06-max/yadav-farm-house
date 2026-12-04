@@ -753,7 +753,7 @@ nav a:hover, nav a:focus-visible { color: var(--accent); }
 .lang-btn:hover, .cart-btn:hover { color: #101b11; background: var(--accent); }
 .hero { position: relative; isolation: isolate; min-height: clamp(530px, 74svh, 790px); padding: 76px 7% 118px; overflow: hidden; background: transparent; color: var(--text-main); }
 .hero::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 72% 30%, rgba(70,140,78,.1), transparent 48%), linear-gradient(90deg, rgba(4,16,10,.34), rgba(4,16,10,.04)); content: ""; pointer-events: none; }
-.hero-content { position: relative; z-index: 1; width: min(700px, 65%); padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(220,241,218,.15); border-radius: 26px; background: linear-gradient(120deg, rgba(4,17,10,.9), rgba(5,21,12,.72)); box-shadow: 0 24px 80px rgba(0,0,0,.28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hero-content { position: relative; z-index: 1; width: min(700px, 74%); padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(220,241,218,.15); border-radius: 26px; background: linear-gradient(120deg, rgba(4,17,10,.9), rgba(5,21,12,.72)); box-shadow: 0 24px 80px rgba(0,0,0,.28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .hero h1 { color: #fbfff8; text-wrap: balance; text-shadow: 0 3px 22px rgba(0,0,0,.42); }
 .hero h2 { color: #f3d47d; text-wrap: balance; }
 .hero p { max-width: 58ch; color: #e1ebe1; }
