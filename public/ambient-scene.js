@@ -45,9 +45,22 @@
   }
 
   function pointerMove(e) {
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if (reducedMotion.matches) return;
     state.tx = (e.clientX / state.w - .5) * 2;
     state.ty = (e.clientY / state.h - .5) * 2;
+  }
+
+  function updateFarmParallax() {
+    if (!document.body) return;
+    const depth = mobile.matches ? 13 : 25;
+    const x = state.px * depth;
+    const y = state.py * depth;
+    document.body.style.setProperty("--farm-field-x", (x * -.18).toFixed(2) + "px");
+    document.body.style.setProperty("--farm-field-y", (state.scroll * 10 - y * .14).toFixed(2) + "px");
+    document.body.style.setProperty("--farm-tractor-x", (x * -.72).toFixed(2) + "px");
+    document.body.style.setProperty("--farm-tractor-y", (-state.scroll * 16 - y * .3).toFixed(2) + "px");
+    document.body.style.setProperty("--farm-tractor-rx", (state.py * -2.2).toFixed(2) + "deg");
+    document.body.style.setProperty("--farm-tractor-ry", (state.px * 3.2).toFixed(2) + "deg");
   }
 
   function project(p, t) {
@@ -181,6 +194,7 @@
       state.scroll += (state.targetScroll - state.scroll) * .035;
       state.px += (state.tx - state.px) * .045;
       state.py += (state.ty - state.py) * .045;
+      updateFarmParallax();
       for (const p of state.particles) {
         p.y -= p.speed * (mobile.matches ? .38 : .58);
         if (p.y < -1.2) { p.y = 1.2; p.x = rand(-1.15, 1.15); }
@@ -208,7 +222,7 @@
   }
 
   function onMotionChange() {
-    if (reducedMotion.matches) { stop(); state.px = state.py = state.scroll = 0; draw(state.time); }
+    if (reducedMotion.matches) { stop(); state.px = state.py = state.scroll = 0; updateFarmParallax(); draw(state.time); }
     else start();
   }
 
@@ -230,7 +244,7 @@
 
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
-  if (finePointer.matches) window.addEventListener("pointermove", pointerMove, { passive: true });
+  window.addEventListener("pointermove", pointerMove, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("pagehide", onPageHide, { once: true });
   reducedMotion.addEventListener?.("change", onMotionChange);
