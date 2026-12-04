@@ -723,12 +723,12 @@ body::before {
     transform: translate3d(var(--farm-field-x, 0px), var(--farm-field-y, 0px), 0) scale(1.08);
 }
 body::after {
-    background-image: url("https://images.unsplash.com/photo-1685540343851-6c83edfef439?auto=format&fit=crop&w=1400&q=78");
-    background-size: min(70vw, 900px) auto;
-    background-position: right 1% bottom -3vh;
-    opacity: .38;
-    filter: saturate(.9) brightness(.82) contrast(1.04);
-    -webkit-mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.72) 58%, #000 82%);
+    background-image: url("https://images.unsplash.com/photo-1708417134532-58723b020afe?auto=format&fit=crop&w=1400&q=78");
+    background-size: min(74vw, 960px) auto;
+    background-position: 98% 100%;
+    opacity: .52;
+    filter: saturate(1.08) brightness(.94) contrast(1.06);
+    -webkit-mask-image: linear-gradient(90deg, transparent 12%, rgba(0,0,0,.72) 42%, #000 68%);
     mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.72) 58%, #000 82%);
     transform: translate3d(var(--farm-tractor-x, 0px), var(--farm-tractor-y, 0px), 0) rotateX(var(--farm-tractor-rx, 0deg)) rotateY(var(--farm-tractor-ry, 0deg));
     transform-origin: 74% 78%;
