@@ -701,9 +701,47 @@ body {
     background: radial-gradient(ellipse at 15% 18%, rgba(32, 100, 56, 0.25), transparent 42%), radial-gradient(ellipse at 86% 52%, rgba(87, 111, 47, 0.12), transparent 38%), var(--page-bg);
     color: var(--text-main);
 }
-body::before, body::after { display: none; }
-#ambient-scene { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-.site-content { position: relative; z-index: 1; min-height: 100vh; }
+/* Farm photos form a light depth layer behind the site content. */
+body::before, body::after {
+    display: block;
+    content: "";
+    position: fixed;
+    inset: -3%;
+    width: auto;
+    height: auto;
+    pointer-events: none;
+    z-index: 0;
+    background-repeat: no-repeat;
+    will-change: transform;
+}
+body::before {
+    background-image: url("https://images.unsplash.com/photo-1741975369235-739713d83a21?auto=format&fit=crop&w=2000&q=78");
+    background-size: cover;
+    background-position: center 58%;
+    opacity: .3;
+    filter: saturate(.82) brightness(.74);
+    transform: translate3d(var(--farm-field-x, 0px), var(--farm-field-y, 0px), 0) scale(1.08);
+}
+body::after {
+    background-image: url("https://images.unsplash.com/photo-1685540343851-6c83edfef439?auto=format&fit=crop&w=1400&q=78");
+    background-size: min(70vw, 900px) auto;
+    background-position: right 1% bottom -3vh;
+    opacity: .38;
+    filter: saturate(.9) brightness(.82) contrast(1.04);
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.72) 58%, #000 82%);
+    mask-image: linear-gradient(90deg, transparent 30%, rgba(0,0,0,.72) 58%, #000 82%);
+    transform: translate3d(var(--farm-tractor-x, 0px), var(--farm-tractor-y, 0px), 0) rotateX(var(--farm-tractor-rx, 0deg)) rotateY(var(--farm-tractor-ry, 0deg));
+    transform-origin: 74% 78%;
+}
+#ambient-scene { position: fixed; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.site-content { position: relative; z-index: 2; min-height: 100vh; }
+@media (max-width: 700px) {
+    body::before { opacity: .24; background-position: center 55%; }
+    body::after { background-size: 88vw auto; background-position: right -18vw bottom 2vh; opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after { transform: none !important; }
+}
 .skip-link { position: absolute; top: -5rem; left: 1rem; z-index: 30; padding: .7rem 1rem; color: #0b170f; background: var(--accent); border-radius: 8px; }
 .skip-link:focus { top: 1rem; }
 header.header { position: sticky; top: 0; z-index: 20; background: rgba(5, 17, 11, .9); border-bottom: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0,0,0,.2); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
